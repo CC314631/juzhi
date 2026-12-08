@@ -1,0 +1,373 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "a84238f35a7e711528ffd21f82ce19c0",
+    "entities": [
+      {
+        "tableName": "projects",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`projectId` TEXT NOT NULL, `name` TEXT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `updatedAtEpochMillis` INTEGER NOT NULL, `deletionState` TEXT NOT NULL, `manualSortPosition` INTEGER NOT NULL, `thumbnailRevision` INTEGER NOT NULL, PRIMARY KEY(`projectId`))",
+        "fields": [
+          {
+            "fieldPath": "projectId",
+            "columnName": "projectId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "createdAtEpochMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updatedAtEpochMillis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deletionState",
+            "columnName": "deletionState",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "manualSortPosition",
+            "columnName": "manualSortPosition",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "thumbnailRevision",
+            "columnName": "thumbnailRevision",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "projectId"
+          ]
+        }
+      },
+      {
+        "tableName": "boards",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`boardId` TEXT NOT NULL, `projectId` TEXT NOT NULL, `offsetX` REAL NOT NULL, `offsetY` REAL NOT NULL, `scale` REAL NOT NULL, `nextNodeIdValue` INTEGER NOT NULL, `nextEdgeIdValue` INTEGER NOT NULL, PRIMARY KEY(`boardId`), FOREIGN KEY(`projectId`) REFERENCES `projects`(`projectId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "boardId",
+            "columnName": "boardId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "projectId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "offsetX",
+            "columnName": "offsetX",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "offsetY",
+            "columnName": "offsetY",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scale",
+            "columnName": "scale",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextNodeIdValue",
+            "columnName": "nextNodeIdValue",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nextEdgeIdValue",
+            "columnName": "nextEdgeIdValue",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "boardId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_boards_projectId",
+            "unique": true,
+            "columnNames": [
+              "projectId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_boards_projectId` ON `${TABLE_NAME}` (`projectId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "projects",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "projectId"
+            ],
+            "referencedColumns": [
+              "projectId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "plot_nodes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`boardId` TEXT NOT NULL, `nodeId` INTEGER NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, `width` REAL NOT NULL, `text` TEXT NOT NULL, `displayOrder` INTEGER NOT NULL, PRIMARY KEY(`boardId`, `nodeId`), FOREIGN KEY(`boardId`) REFERENCES `boards`(`boardId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "boardId",
+            "columnName": "boardId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nodeId",
+            "columnName": "nodeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "x",
+            "columnName": "x",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "y",
+            "columnName": "y",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "width",
+            "columnName": "width",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "text",
+            "columnName": "text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayOrder",
+            "columnName": "displayOrder",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "boardId",
+            "nodeId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_plot_nodes_boardId_displayOrder",
+            "unique": true,
+            "columnNames": [
+              "boardId",
+              "displayOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_plot_nodes_boardId_displayOrder` ON `${TABLE_NAME}` (`boardId`, `displayOrder`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "boards",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "boardId"
+            ],
+            "referencedColumns": [
+              "boardId"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "plot_edges",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`boardId` TEXT NOT NULL, `edgeId` INTEGER NOT NULL, `sourceNodeId` INTEGER NOT NULL, `targetNodeId` INTEGER NOT NULL, `colorKey` TEXT NOT NULL, `controlX` REAL, `controlY` REAL, `relationshipText` TEXT NOT NULL, `detailNote` TEXT NOT NULL, `noteAnchorProgress` REAL, `displayOrder` INTEGER NOT NULL, PRIMARY KEY(`boardId`, `edgeId`), FOREIGN KEY(`boardId`) REFERENCES `boards`(`boardId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`boardId`, `sourceNodeId`) REFERENCES `plot_nodes`(`boardId`, `nodeId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`boardId`, `targetNodeId`) REFERENCES `plot_nodes`(`boardId`, `nodeId`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "boardId",
+            "columnName": "boardId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "edgeId",
+            "columnName": "edgeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sourceNodeId",
+            "columnName": "sourceNodeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "targetNodeId",
+            "columnName": "targetNodeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "colorKey",
+            "columnName": "colorKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "controlX",
+            "columnName": "controlX",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "controlY",
+            "columnName": "controlY",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "relationshipText",
+            "columnName": "relationshipText",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "detailNote",
+            "columnName": "detailNote",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "noteAnchorProgress",
+            "columnName": "noteAnchorProgress",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "displayOrder",
+            "columnName": "displayOrder",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "boardId",
+            "edgeId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_plot_edges_boardId_displayOrder",
+            "unique": true,
+            "columnNames": [
+              "boardId",
+              "displayOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_plot_edges_boardId_displayOrder` ON `${TABLE_NAME}` (`boardId`, `displayOrder`)"
+          },
+          {
+            "name": "index_plot_edges_boardId_sourceNodeId_targetNodeId",
+            "unique": true,
+            "columnNames": [
+              "boardId",
+              "sourceNodeId",
+              "targetNodeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_plot_edges_boardId_sourceNodeId_targetNodeId` ON `${TABLE_NAME}` (`boardId`, `sourceNodeId`, `targetNodeId`)"
+          },
+          {
+            "name": "index_plot_edges_boardId_targetNodeId",
+            "unique": false,
+            "columnNames": [
+              "boardId",
+              "targetNodeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_plot_edges_boardId_targetNodeId` ON `${TABLE_NAME}` (`boardId`, `targetNodeId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "boards",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "boardId"
+            ],
+            "referencedColumns": [
+              "boardId"
+            ]
+          },
+          {
+            "table": "plot_nodes",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "boardId",
+              "sourceNodeId"
+            ],
+            "referencedColumns": [
+              "boardId",
+              "nodeId"
+            ]
+          },
+          {
+            "table": "plot_nodes",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "boardId",
+              "targetNodeId"
+            ],
+            "referencedColumns": [
+              "boardId",
+              "nodeId"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a84238f35a7e711528ffd21f82ce19c0')"
+    ]
+  }
+}
